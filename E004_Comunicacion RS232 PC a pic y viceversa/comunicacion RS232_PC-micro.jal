@@ -1,0 +1,61 @@
+;****************************************************************************
+;Este programa, cada segundo, envia "A" y pregunta el numero de veces que se
+;prende y apaga diodoLed.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creacion: 25/07/2013
+;Ultima actualiazacion: 25/07/2013
+;
+;****************************************************************************
+include 16f877a
+
+pragma target clock 20_000_000
+
+pragma target OSC HS
+pragma target WDT disabled
+pragma target LVP disabled
+
+enable_digital_io()
+
+const serial_hw_baudrate = 115_200
+include serial_hardware
+serial_hw_init()
+
+alias diodoLed is pin_A0
+pin_A0_direction = output
+
+var byte numeroVeces
+
+forever loop
+        _usec_delay(1_000_000)
+        serial_hw_data = 65   ;Envia "A" al PC.
+
+        if serial_hw_data_available then    ;¿Esta el PIC recibiendo datos?
+           numeroVeces = serial_hw_data - "0" ;La variable serial_hw_data contiene
+                                            ;el dato.
+           for numeroVeces loop
+               diodoLed = on
+               _usec_delay(250000)
+
+               diodoLed = off
+               _usec_delay(250000)
+           end loop
+        end if
+end loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

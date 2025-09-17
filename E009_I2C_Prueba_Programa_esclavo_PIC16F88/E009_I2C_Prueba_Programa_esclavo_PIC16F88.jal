@@ -1,0 +1,90 @@
+-- ------------------------------------------------------
+-- Title: E009_I2C_Prueba_Programa_esclavo_PIC16F88
+--
+-- Author:  Juan Federico Ramirez Rios (Copy Left)
+-- 
+-- Adapted-by:
+--
+-- Compiler: 2.4o
+--
+-- Description: Esclavo que responde a la interrupcion PIR1_SSPIF
+-- debida al llamado de cuarquier maestro
+-- 
+--
+-- Sources:
+--
+-- Notes:
+--  - File creation date/time: Wed Jan 29 18:40:08 COT 2014.
+-- ------------------------------------------------------
+--;@main  
+;Este comentario es indispensable para el editor de Eclipse
+include 16f88
+
+pragma target	OSC		HS
+pragma target	clock	20_000_000
+pragma target	WDT		disabled
+pragma target	LVP		disabled
+pragma target	CCP1MUX	pin_B3		-- ccp1 en el pin B3
+
+enable_digital_io()
+
+alias led			is pin_B3
+alias sentidoLed	is pin_B3_direction 
+
+const bit i2c_enable_start_stop_interrupts = true
+	-- Para iniciar y finalizar la comunicacion es utilizan
+	-- interrupciones propias del PIC16f88, es decir PIR1_SSPIF.
+include i2c_hw_slave
+const esclavoDireccion = 0xA9 -- Sirve cualquier direccion ya que 
+					-- el funcionamiento solo depende de la interrupcion.	
+i2c_hw_slave_init(esclavoDireccion)
+
+-- Procedimiento que solo se realiza en caso de una interrupcion:
+procedure InterrupcionI2C() is
+	pragma interrupt
+	if !PIR1_SSPIF then
+		return
+	end if
+	
+	PIR1_SSPIF = false -- Se resetea este flag para una proxima interrupcion.
+	
+	var byte burbujaSSPSTAT -- No se.
+	burbujaSSPSTAT = SSPSTAT
+	
+	if(burbujaSSPSTAT == 0b_1000) then --Si es un start:
+		while true loop
+			led = on
+			_usec_delay(100000)
+			led = off
+			_usec_delay(100000)
+		end loop
+	end if
+end procedure
+
+sentidoLed = output
+for 4 loop
+	led = on
+	_usec_delay(250000)
+	led = off
+	_usec_delay(250000)
+end loop
+
+forever loop -- Se queda esperando una interrupcion
+end loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

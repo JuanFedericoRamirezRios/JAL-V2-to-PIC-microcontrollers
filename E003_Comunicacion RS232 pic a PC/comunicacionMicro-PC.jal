@@ -1,0 +1,54 @@
+; ****************************************************************************
+; Este programa envia 65 y 66, correspondientes al los ASCII "A" y "B", de
+; manera intermitente cada 250ms al PC por el puerto serial.
+;
+; Autor: Juan Federico Ramirez Rios
+;
+; Fecha de creacion: 25/07/2013
+; Ultima actualiazacion: 25/07/2013
+;
+; ****************************************************************************
+include 16f877a
+
+pragma target clock 20_000_000
+
+pragma target OSC HS
+pragma target WDT disabled
+pragma target LVP disabled
+
+enable_digital_io()
+
+const serial_hw_baudrate = 115_200 ;Baud rate = 115220
+include serial_hardware
+serial_hw_init()
+
+alias diodoLed is pin_A0
+pin_A0_direction = output
+
+forever loop
+        diodoLed = on
+        serial_hw_data = 65 ;Automaticamente envia "A" por el puerto serial
+        _usec_delay(250000)
+        
+        diodoLed = off
+        serial_hw_data = 66
+        _usec_delay(250000)
+end loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

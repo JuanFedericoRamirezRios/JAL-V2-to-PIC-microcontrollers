@@ -1,0 +1,35 @@
+;****************************************************************************
+;Configuración para una entrada (RA0/AN0) análoga del pic 16F877 sin voltaje de
+;referencia, teniendo en cuenta que sus pines análogos son dependientes, se usa
+;una resolución baja (8 bits). El valor digital se envia a través de comunicación
+;serial (RX y TX).
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 2/08/2013
+;Ultima actualiazación: 2/08/2013
+;
+;****************************************************************************
+include 16f877
+
+pragma target OSC   HS
+pragma target clock 20_000_000
+pragma target LVP   disabled
+enable_digital_io()
+
+include delay
+               -- Contiene funciones para retardos largos como delay_1ms(n)
+               
+const serial_hw_baudrate = 19_200
+include serial_hardware
+serial_hw_init()
+
+const bit ADC_HIGH_RESOLUTION = false     -- Resolución baja (8 bits)
+const byte ADC_NCHANNEL = 1   -- Un canal análogo, como para el pic 16f877
+                              -- los pines análogos son dependientes, entonces
+                              -- por defecto la libreria adc.jal asigna ese canal
+                              -- al pin RA0/AN0.
+const byte ADC_NVREF = ADC_NO_EXT_VREF  -- Sin voltaje de referencia externo
+include adc
+
+

@@ -1,0 +1,29 @@
+-- ****************************************************************************
+-- Este programa dispone de un uno y un cero intermitente a través del pin RA0
+-- cada 250ms.
+-- 
+-- Autor: Juan Federico Ramirez Rios
+-- 
+-- Fecha de creación: 23/07/2013
+-- Ultima actualiazación: 23/07/2013
+-- ****************************************************************************
+include 16f877a
+
+pragma target clock 20_000_000 -- Resonador de 20MHz
+
+pragma target OSC HS		-- Oscilador de cristal
+pragma target WDT disabled	-- Sin watchdog
+pragma target LVP disabled	-- Sin programación de bajo voltaje
+
+enable_digital_io()	-- Se desactiva el modo analogo
+
+alias diodoLed is pin_A0	-- Ahora diodoLed hara referencia al pin_A0
+pin_A0_direction = output	-- pin_A0 como salida
+
+forever loop
+  diodoLed = on
+  _usec_delay(250000)	--Espera 250ms
+
+  diodoLed = off
+  _usec_delay(250000)
+end loop

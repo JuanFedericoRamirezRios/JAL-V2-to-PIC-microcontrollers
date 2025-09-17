@@ -1,0 +1,20 @@
+;****************************************************************************
+;Configuración para 3 entradas análogas (AN0, AN4 y AN5) del pic 16F88
+;sin un voltaje de referencia externo, se tiene en cuenta que sus pines análogos
+;son independientes, se usa una resolución baja (8 bits). Los valores digitales se
+;envian a través de comunicación serial (RX y TX) separados por un h'00'. El pic
+;utiliza su oscilador interno a 8MHz.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 2/08/2013
+;Ultima actualiazación: 2/08/2013
+;
+;****************************************************************************
+include 16f88
+
+pragma target CLOCK 8_000_000
+pragma target OSC   INTOSC_NOCLKOUT -- Se usara el oscilador interno.
+OSCCON_IRCF = 0b_111
+pragma target WDT   disabled
+enable_digital_io()

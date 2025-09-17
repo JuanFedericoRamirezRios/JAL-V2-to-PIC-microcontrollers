@@ -1,0 +1,72 @@
+-- ------------------------------------------------------
+-- Title: PWM para controlar el brillo de un diodo LED.
+--
+-- Author: Juan Federico Ramirez Rios
+--
+-- Adapted-by:
+--
+-- Compiler: 2.4o 
+--
+-- Description: Programa para controlar el brillo de un diodo
+-- LED por medio del cambio del ciclo util en baja resolución,
+-- de cero a 255 (8 bits).
+-- Sources:
+--
+-- Notes:
+--  - File creation date/time: Tue Feb 04 12:46:57 COT 2014.
+-- ------------------------------------------------------
+
+--;@main  
+--Esta instruccion permite compilar con el IDE Eclipse
+
+include 16f88    
+
+-- Usando oscilador interno a 8MHz:
+pragma target OSC		INTOSC_NOCLKOUT
+pragma target clock		8_000_000
+OSCCON_IRCF = 7	-- cambiando prescaler a 1(8MHz).
+
+pragma target WDT		disabled
+pragma target LVP		disabled
+
+pragma target CCP1MUX	pin_B3	-- CCP es un modulo del PIC que, entre otras funciones,
+							-- permite manejar PWM.
+alias ccp1Direccion is pin_ccp1_rb3_direction 
+
+-- Cuando se intenta controlar el brillo del backlight de una LCD:
+alias brilloLCD is pin_b3	
+alias brilloLCD_direccion is pin_b3_direction
+
+enable_digital_io()
+
+ccp1Direccion = output 	
+include pwm_hardware
+pwm_max_resolution(1) ;Resolucion del canal, es decir una sola frecuencia. (creo)
+pwm1_on() ;Activacion del canal 1 de pwm.
+
+forever loop
+	var byte n
+	n = 0
+	
+	while n < 100 loop
+		pwm1_set_dutycycle_percent(n) ;Cambiando el ciclo util, como se da en porcentaje, se.
+		_usec_delay(10_000) ;10ms.	;asume que es en baja resolucion.
+		n = n + 1
+	end loop
+	
+	while n > 0 loop
+		pwm1_set_dutycycle_percent(n)
+		_usec_delay(10_000)
+		n = n - 1
+	end loop
+	
+	_usec_delay(500_000) ;Dura apagado durante 500ms.
+	pwm1_off() ;Al parecer, cuando se desactiva el pwm, el led se enciende totalmente.
+	_usec_delay(500_000)
+	pwm1_on()
+end loop
+
+					
+
+
+

@@ -1,0 +1,11 @@
+;****************************************************************************
+;Este programa, cada segundo, envia "A" y pregunta el numero de veces que se
+;prende y apaga diodoLed.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 25/07/2013
+;Ultima actualiazación: 25/07/2013
+;
+;****************************************************************************
+

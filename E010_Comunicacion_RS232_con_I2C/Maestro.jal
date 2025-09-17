@@ -1,0 +1,83 @@
+-- ------------------------------------------------------
+-- Title: Maestro
+--
+-- Author: Juan Federico Ramirez Rios
+--
+-- Adapted-by:
+--
+-- Compiler: 2.4o
+--
+-- Description: Este programa corresponde a un maestro que recibe informacion
+-- del ordenador por medio del puerto serial para despues enviarlo y recibir
+-- otro dato o caracter del esclavo.
+-- Sources:
+--
+-- Notes:
+--  - File creation date/time: Tue Feb 04 12:46:57 COT 2014.
+-- ------------------------------------------------------
+
+--;@main
+include 16f88
+
+pragma target OSC		INTOSC_NOCLKOUT	-- Oscilador interno del Pic
+pragma target clock		8_000_000
+pragma target WDT		disabled
+pragma target LVP		disabled
+pragma target CCP1MUX	pin_b3	-- Esto se utiliza para PWM
+OSCCON_IRCF = 7		-- Prescaler para el oscilador interno (8 MHz)
+
+enable_digital_io()
+
+alias i2c_scl				is pin_b4
+alias i2c_scl_direction		is pin_b4_direction
+alias i2c_sda				is pin_b1
+alias i2c_sda_direction		is pin_b1_direction
+const word _i2c_bus_speed = 4 	; Comunicacion I2C a 400kHz
+const bit _i2c_level = true		; i2c por niveles no SMB
+include i2c_software
+i2c_initialize() 
+
+const single_byte_tx_buffer = 1	-- Solo es necesario definir single_byte_tx_buffer si el buffer
+var byte i2c_tx_buffer[1]		-- de salida i2c_tx_buffer es de longitud 1, no
+var byte i2c_rx_buffer[1]		-- importa el valor que se le de a este single_byte_tx_buffer.
+include i2c_level1
+
+const serial_hw_baudrate = 9_600
+include serial_hardware
+serial_hw_init() 
+
+serial_hw_write("%") -- Se envia al computador % para confirmar la correcta comunicacion.
+
+var byte caracterRecibidoOrdenador -- Caracter recibido del ordenador.
+var byte caracterRecibidoI2C		-- Caracter recibido de la I2C.
+
+var byte direccionEsclavo = 0x4F	-- Direccion del esclavo
+
+forever loop
+	if serial_hw_read(caracterRecibidoOrdenador) then
+		serial_hw_write(caracterRecibidoOrdenador) -- Retorna el caracter al ordenador para poder
+		i2c_tx_buffer[0] = caracterRecibidoOrdenador -- ver el eco, lo que se envio.
+		var bit basura = i2c_send_receive(direccionEsclavo, 1, 1) -- Como esta es una funcion 
+						-- (retorna un valor) entonces para llamarla su retorno se guarda en cualquier
+						-- variable.
+		caracterRecibidoI2C = i2c_rx_buffer[0]
+		serial_hw_write(":")
+		serial_hw_write(caracterRecibidoI2C)
+	end if
+end loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

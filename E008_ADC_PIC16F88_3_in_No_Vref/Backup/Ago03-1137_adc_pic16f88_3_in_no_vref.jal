@@ -1,0 +1,53 @@
+;****************************************************************************
+;Configuración para 3 entradas análogas (AN0, AN4 y AN5) del pic 16F88
+;sin un voltaje de referencia externo, se tiene en cuenta que sus pines análogos
+;son independientes, se usa una resolución baja (8 bits). Los valores digitales se
+;envian a través de comunicación serial (RX y TX) separados por un h'00'. El pic
+;utiliza su oscilador interno a 8MHz.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 2/08/2013
+;Ultima actualiazación: 2/08/2013
+;
+;****************************************************************************
+include 16f88
+
+pragma target CLOCK 8_000_000
+pragma target OSC   INTOSC_NOCLKOUT -- Se usara el oscilador interno.
+OSCCON_IRCF = 0b_111
+pragma target WDT   disabled
+enable_digital_io()
+
+const serial_hw_baudrate = 19_200
+include serial_hardware
+serial_hw_init()
+
+const bit ADC_HICH_RESOLUTION = false
+const byte ADC_NVREF = ADC_NO_EXT_VREF -- Sin Vref externo
+include adc
+adc_init()
+
+set_analog_pin(0) -- RA0/AN0 trabaja como análogo
+     -- AN2 y AN3 pueden trabajar como análogos, pero sirven como Vref- y Vref+
+set_analog_pin(4) -- RA4/AN4 trabaja como análogo
+set_analog_pin(5) -- RB6/AN5 trabaja como análogo
+
+      -- Para que RB6/AN5 vuelva a ser digital: set_digital_pin(5)
+      
+var byte medida
+
+forever loop
+        medida = adc_read_low_res(0)
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(4)
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(5)
+        serial_hw_write(medida)
+        
+        serial_hw_write(0)
+        
+        _usec_delay(250000)
+end loop

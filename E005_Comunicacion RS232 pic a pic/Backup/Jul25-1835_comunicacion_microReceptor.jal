@@ -1,0 +1,17 @@
+;****************************************************************************
+;Este pic recibe la orden de otro pic, por medio de RS232, cuando prender y
+;apagar diodoLed.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 25/07/2013
+;Ultima actualiazación: 25/07/2013
+;
+;****************************************************************************
+include 16f877a
+
+pragma target clock 20_000_000
+
+pragma target OSC HS
+pragma target WDT disabled
+pragma target LVP disabled

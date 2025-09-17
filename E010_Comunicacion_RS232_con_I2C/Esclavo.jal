@@ -1,0 +1,119 @@
+-- ------------------------------------------------------
+-- Title: Esclavo
+--
+-- Author: Juan Federico Ramirez Rios
+--
+-- Adapted-by:
+--
+-- Compiler: 2.4o
+--
+-- Description: Este programa corresponde a un esclavo que, solo si
+-- coincide con la direccion del esclavo solicitado por el maestro,
+-- recibe un dato y lo incrementa para enviarlo de nuevo al maestro;
+-- para todo esto es necesario definir unos procedimientos ya establecidos
+-- por la libreria i2c_hw_slave_isr.jal y antes de ser incluida.
+-- Sources:
+--
+-- Notes:
+--  - File creation date/time: Tue Feb 04 12:46:57 COT 2014.
+-- ------------------------------------------------------
+
+--;@main
+include 16f88
+
+pragma target OSC		INTOSC_NOCLKOUT -- Utiliza el oscilador interno del PIC
+pragma target clock		8_000_000
+pragma target WDT		disabled
+pragma target LVP		disabled
+pragma target CCP1MUX	pin_B3	-- Este target tiene que ver con PWM
+OSCCON_IRCF = 7		-- Prescaler para el oscilador interno de 8MHz
+
+alias led			is pin_b3
+alias sentidoLed	is pin_b3_direction
+sentidoLed = output
+
+include i2c_hw_slave
+const byte direccionEsclavo = 0x4F
+i2c_hw_slave_init(direccionEsclavo)
+
+var byte datoEnviarI2C
+var bit switchPrimerError = true
+
+--------- ESTOS SON LOS ESTADOS QUE NECESARIAMENTE HAY QUE DEFINIR---------------------
+
+-- Cuando sucede un error durante la comunicacion con el maestro:
+procedure i2c_hw_slave_on_error() is
+	pragma inline
+		
+	if (switchPrimerError == false) then -- Siempre sucede un primer error,
+		forever loop	-- por eso entra a la señal de error despues de
+			led = on	-- ocurrido ese primer error. 
+			_usec_delay(200000) -- 200ms
+			led = off
+			_usec_delay(200000)
+		end loop
+	end if
+	switchPrimerError = false
+	
+end procedure
+
+-- Cuando el maestro llama al esclavo, la direccion es reconocida y no
+-- se hace nada con ese dato pasado:
+procedure i2c_hw_slave_on_state_1(byte in basura) is
+	pragma inline
+end procedure
+
+-- Cuando el maestro envia un byte (dato) al esclavo:
+procedure i2c_hw_slave_on_state_2(byte in datoRecibidoI2C) is
+	pragma inline
+	datoEnviarI2C = datoRecibidoI2C + 1
+end procedure
+
+-- Cuando es el maestro quien quiere leer del esclavo:
+procedure i2c_hw_slave_on_state_3() is
+	pragma inline
+	i2c_hw_slave_write_i2c(datoEnviarI2C)
+end procedure
+
+-- Cuando el maestro despues de leer algun dato del esclavo quiere obtener
+-- otro dato del esclavo:
+procedure i2c_hw_slave_on_state_4() is
+	pragma inline
+	i2c_hw_slave_on_error()
+end procedure 
+
+-- Cuando el maestro ya no quiere comunicarse mas con el esclavo:
+procedure i2c_hw_slave_on_state_5() is
+	pragma inline
+	datoEnviarI2C = 0
+end procedure
+--------------------------------------------------------------------------------
+
+-- Ahora sí se puede incluir la libreria i2c_hw_slave_isr:
+include i2c_hw_slave_isr
+
+
+for 4 loop		-- Inicialmente parpadea el led.
+	led = on
+	_usec_delay(100000)
+	led = off
+	_usec_delay(100000)
+end loop
+
+forever loop -- Espera la interrupcion PIR1_SSPIF
+end loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

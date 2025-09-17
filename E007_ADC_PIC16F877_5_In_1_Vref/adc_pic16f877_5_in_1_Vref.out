@@ -1,0 +1,15 @@
+jal 2.4p (compiled Sep  3 2012)
+generating p-code
+976 tokens, 239777 chars; 6217 lines; 10 files
+generating PIC code pass 1
+generating PIC code pass 2
+38 branches checked, 0 errors
+138 data accesses checked, 0 errors
+writing result
+Code area: 277 of 8192 used (words)
+Data area: 31 of 368 used
+Software stack available: 96 bytes
+Hardware stack depth 3 of 8
+0 errors, 0 warnings
+
+

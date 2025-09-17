@@ -1,0 +1,55 @@
+;****************************************************************************
+;Configuración para 5 entradas análogas del pic 16F877 con un voltaje de
+;referencia (RA3/AN3/Vref+), se tiene en cuenta que sus pines análogos son
+;dependientes, se usa una resolución baja (8 bits). Los valores digitales se
+;envian a través de comunicación serial (RX y TX) separados por un h'00'.
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 2/08/2013
+;Ultima actualiazación: 2/08/2013
+;
+;****************************************************************************
+include 16f877
+
+pragma target OSC HS
+pragma target clock 20_000_000
+pragma target WDT disabled
+pragma target LVP disabled
+
+enable_digital_io()
+
+include delay
+
+const serial_hw_baudrate = 19_200
+include serial_hardware
+serial_hw_init()
+
+const bit ADC_HIGH_RESOLUTION = false
+const byte ADC_NCHANNEL = 6 -- 5 entredas análogas y 1 de Vref+
+const byte ADC_NVREF = ADC_VREF_POS -- Con voltaje de referencia positivo (Vref+)
+include adc
+adc_init()
+
+var byte medida
+
+forever loop
+        medida = adc_read_low_res(0) -- Entrada 1: AN0
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(1) -- Entrada 2: AN1
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(2) -- Entrada 3: AN2
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(4) -- Entrada 4: AN4
+        serial_hw_write(medida)
+        
+        medida = adc_read_low_res(5) -- Entrada 5: AN5
+        serial_hw_write(medida)
+        
+        serial_hw_write(0)     -- Envio de h'00' para separar el valor de las
+                               -- 5 entradas.
+        delay_1ms(200)
+end loop

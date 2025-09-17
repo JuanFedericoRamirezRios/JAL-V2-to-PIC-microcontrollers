@@ -1,0 +1,13 @@
+;****************************************************************************
+;Configuración para una entrada (RA0/AN0) análoga del pic 16F877 sin voltaje de
+;referencia, teniendo en cuenta que sus pines análogos son dependientes, se usa
+;una resolución baja (8 bits). El valor digital se envia a través de comunicación
+;serial (RX y TX).
+;
+;Autor: Juan Federico Ramirez Rios
+;
+;Fecha de creación: 2/08/2013
+;Ultima actualiazación: 2/08/2013
+;
+;****************************************************************************
+include
